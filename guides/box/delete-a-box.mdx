@@ -6,6 +6,14 @@ keywords: ["delete box", "teardown", "kakt teardown", "destroy"]
 
 > Managed clusters first, the management cluster last. It is not reversible.
 
+To destroy the whole box at once, its managed clusters, its management cluster, its buckets and its DNS records, run this in the box's GitOps repository:
+
+```bash
+kakt teardown box --box acme-1794447136 --confirm
+```
+
+It ends by checking that nothing remains and lists anything that does. See [`kakt teardown box`](/cli/boxes-and-clusters#kakt-teardown-box). The rest of this page removes a box one cluster at a time.
+
 `kakt teardown` destroys a management cluster, the cloud infrastructure behind it and the DNS records it published. It does **not** take the clusters it manages with it, and it refuses to run while one of them is still there.
 
 ## Why the order is enforced

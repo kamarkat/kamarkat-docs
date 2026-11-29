@@ -459,6 +459,35 @@ For reconstruction, not for provisioning: a new managed cluster gets new trust r
 
 ## Destroy
 
+### kakt teardown box
+
+Destroys a whole box in one command, run in its GitOps repository:
+
+```bash
+kakt teardown box --box acme-1794447136 --confirm
+```
+
+It works in this order, and stops at the first step that does not complete:
+
+1. Every managed cluster the repository declares, through the management cluster.
+2. The management cluster.
+3. The box's buckets, emptied (every object version) and deleted in the region each one is in: the backup bucket, which holds every cluster's database archive, and each cluster's log bucket.
+4. A final check that nothing remains: no provider resource attributed to any of the box's clusters, none of its buckets, and none of the DNS records it owned. Anything left is listed and the command exits non-zero.
+
+If the cluster teardown does not complete, the buckets are not touched, so a failed run never leaves running infrastructure without its backups. Your GitOps repository and your escrow are kept.
+
+| Flag | Meaning |
+| :- | :- |
+| `--box` | The box id, repeated as confirmation. Required, and must match the repository |
+| `--confirm` | Confirm destroying the box. Required |
+| `--infrastructure-only` | The management cluster's API cannot be reached: delete each cluster's provider resources directly, as [`kakt teardown --infrastructure-only`](#kakt-teardown) does |
+| `--timeout` | How long to wait for each managed cluster's own deletion (default 30m) |
+| `--gitops-dir` | The box's repository. Defaults to the working directory |
+
+<Warning>
+This is not reversible. The backup bucket holds the box's only database backups, and it is deleted.
+</Warning>
+
 ### kakt teardown
 
 Deletes a box: the management cluster, the managed clusters it holds, and the cloud infrastructure behind them. It reads the managed clusters from the management cluster, so one run takes the box.
